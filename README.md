@@ -6,6 +6,8 @@
 
 **Scope:** Historical research software, not evidence of a profitable live trading system.
 
+**Project origin and contribution:** This began as a collaborative UC San Diego research project in 2025. My historical GitHub commits include the initial repository additions for [technical indicators](https://github.com/ryanrowe2/StockTradingAI-Project/commit/85cc0f8496c07611eb01780be996d50baf2f41aa), [Gaussian HMM integration](https://github.com/ryanrowe2/StockTradingAI-Project/commit/a0c8770f09ebd39ec0de524b8618a05299d57c04), [Q-learning agent](https://github.com/ryanrowe2/StockTradingAI-Project/commit/494f67ba0c712b5e271799869d3a5c023722e598) and [HMM/RL notebook](https://github.com/ryanrowe2/StockTradingAI-Project/commit/ec1c867b5d39826770e872ffa5c81fa6967cf677). The [historical project README](https://github.com/ryanrowe2/StockTradingAI-Project/blob/841ac552/README.md) preserves the original team framing; the current repository documents later reproducibility and validation work. These commit links identify my recorded contributions without claiming exclusive authorship of the team project.
+
 **Bayesian Networks · Hidden Markov Models · Q-Learning · Quantitative Research**
 
 A reproducible Python research system for analyzing historical equity markets, predicting next-session price direction, identifying latent market regimes, and evaluating experimental trading decisions.
