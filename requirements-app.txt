@@ -1,0 +1,7 @@
+# Application constraints; the generated reviewed wheel-hash lock supplies exact versions.
+fastapi==0.165.1
+uvicorn==0.48.0
+plotly==6.5.2
+# Explicitly required by Starlette TestClient and the application contract tests.
+httpx==0.28.1
+starlette==1.10.0
