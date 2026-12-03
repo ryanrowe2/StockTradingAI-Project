@@ -1,0 +1,31 @@
+name: Markov isolated certification
+on:
+  push:
+    branches: [markov-certification-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: markov-certification-v2
+  cancel-in-progress: true
+jobs:
+  environment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify immutable base and runner
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 95e96385c4aa5f9b6b35908055f17fc31ed5638f HEAD
+          test "$(git rev-parse 95e96385c4aa5f9b6b35908055f17fc31ed5638f^{tree})" = 929eee2f7f03ee61008121c2965c5e4b0820733b
+          python -c 'import sys; assert sys.version_info[:2] == (3, 12)'
+          cat /etc/os-release
+          python -m pip --version
+          echo "Environment preflight only; full certification requires candidate implementation."
