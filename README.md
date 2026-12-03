@@ -42,8 +42,8 @@ The close-to-close chronological holdout contains 18,494 test observations. Accu
 | Close-to-close model | Holdout accuracy | ROC AUC |
 | --- | ---: | ---: |
 | Training-majority benchmark | 52.09% | — |
-| Baseline Bayesian network | 51.7195% | 0.510742 |
-| Enhanced Bayesian network | 50.9625% | 0.506166 |
+| Baseline Bayesian network | 51.72% | 0.510742 |
+| Enhanced Bayesian network | 50.96% | 0.506166 |
 
 The full walk-forward study uses five expanding windows for each prediction target and 46,162 pooled held-out observations per target.
 
@@ -60,7 +60,7 @@ The historical AAPL Q-learning experiment uses one-share units, transaction fees
 
 | Slippage | Frozen policy P/L | Buy-and-hold P/L |
 | --- | ---: | ---: |
-| 0 bps | $29.10 | $53.07 |
+| 0 bps | **+$29.10** | **+$53.07** |
 | 10 bps | $18.95 | $52.96 |
 | 25 bps | $3.71 | $52.78 |
 
