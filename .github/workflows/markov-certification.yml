@@ -9,9 +9,56 @@ concurrency:
   group: markov-certification-v2
   cancel-in-progress: true
 jobs:
-  environment:
+  research:
+    name: Research regression (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.11']
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify unchanged original research
+        run: |
+          set -euo pipefail
+          python -m pip install --require-hashes -r requirements-repro-py${{ matrix.python == '3.10' && '310' || '311' }}.txt
+          python -m coverage run --branch --source=scripts --omit=scripts/cleanup_merged_branches.py,scripts/generate_portable_lock.py -m pytest tests -q
+          python -m coverage report --fail-under=88
+          python -m coverage json -o coverage-summary.json
+          python -m scripts.verify_coverage
+          python -m compileall -q scripts tests
+          python -m ruff check scripts tests --isolated --select E4,E7,E9,F,B
+          python -m ruff format --check --target-version py310 scripts tests
+  native:
+    name: Native research regression (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify native pinned environment and all regressions
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-repro-py312-${{ runner.os == 'Windows' && 'windows' || 'macos' }}.txt
+          python -m pip check
+          python -m pytest tests -q
+  full-engine:
+    name: Full research and Markov integration (Ubuntu / Python 3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -20,12 +67,97 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.12'
-      - name: Verify immutable base and runner
+      - name: Verify base and isolate evidence
         run: |
           set -euo pipefail
           git merge-base --is-ancestor 95e96385c4aa5f9b6b35908055f17fc31ed5638f HEAD
           test "$(git rev-parse 95e96385c4aa5f9b6b35908055f17fc31ed5638f^{tree})" = 929eee2f7f03ee61008121c2965c5e4b0820733b
-          python -c 'import sys; assert sys.version_info[:2] == (3, 12)'
-          cat /etc/os-release
-          python -m pip --version
-          echo "Environment preflight only; full certification requires candidate implementation."
+          git diff --exit-code 95e96385c4aa5f9b6b35908055f17fc31ed5638f HEAD -- scripts tests data/raw LICENSE 'requirements-repro-*.txt' docs/expected_walk_forward.json docs/expected_walk_forward_folds.json docs/source_data_manifest.json docs/upstream_source_manifest.json .github/workflows/python-checks.yml
+          mkdir -p certification-evidence
+          git rev-parse HEAD > certification-evidence/candidate-commit.txt
+          git diff --binary 95e96385c4aa5f9b6b35908055f17fc31ed5638f HEAD > certification-evidence/candidate.patch
+          python -m venv .venv
+      - name: Install original research lock and regenerate application lock
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pip install --require-hashes -r requirements-repro-py312.txt
+          .venv/bin/python .github/markov-certification/lock_app.py
+          cp requirements-app.lock.txt certification-evidence/
+          .venv/bin/python -m pip install --require-hashes -r requirements-repro-py312.txt -r requirements-app.lock.txt
+          .venv/bin/python -m pip check
+          .venv/bin/python -m pip list --format=json > certification-evidence/installed-packages.json
+      - name: Original regression and branch-aware coverage
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m coverage run --branch --source=scripts --omit=scripts/cleanup_merged_branches.py,scripts/generate_portable_lock.py -m pytest tests -q | tee certification-evidence/research-tests.txt
+          .venv/bin/python -m coverage report --fail-under=88 | tee certification-evidence/coverage.txt
+          .venv/bin/python -m coverage json -o coverage-summary.json
+          .venv/bin/python -m scripts.verify_coverage
+          cp coverage-summary.json certification-evidence/
+      - name: Verify source provenance and reproduce notebooks
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m scripts.verify_source_data
+          .venv/bin/python -m scripts.verify_upstream_source
+          .venv/bin/python -m scripts.model_training --ticker AAPL
+          .venv/bin/python -m scripts.model_training --ticker AAPL --target next_open_to_close --output data/generated/aapl_executable_metrics.json
+          .venv/bin/python -m scripts.walk_forward_evaluation --ticker AAPL --folds 2 --bootstrap-samples 100 --output data/generated/aapl_walk_forward_metrics.json
+          .venv/bin/python -m scripts.refresh_notebooks --check | tee certification-evidence/notebook-check.txt
+      - name: Full engine preparation and application tests
+        env:
+          LOKY_MAX_CPU_COUNT: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m app.prepare --verify-walk-forward | tee certification-evidence/preparation.txt
+          .venv/bin/python -m pytest app/tests -q | tee certification-evidence/app-tests.txt
+          .venv/bin/python -m compileall -q scripts tests app
+          .venv/bin/python -m ruff check scripts tests --isolated --select E4,E7,E9,F,B
+          .venv/bin/python -m ruff format --check --target-version py310 scripts tests
+          node --check app/static/main.js
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          from app.research import load_artifact
+          p=load_artifact()
+          evidence={"overview":p["overview"],"bayesian":{k:{x:v[x] for x in ("majority_accuracy","observations","train_end","validation_end","baseline","enhanced")} for k,v in p["bayesian"].items()},"regime_counts":{x:p["regimes"][x] for x in ("train_counts","test_counts")},"strategy":[{k:v for k,v in s.items() if k!="ledger"} for s in p["strategy"]["scenarios"]],"walk_forward":p["walk_forward"],"source_hashes":p["source_hashes"]}
+          Path("certification-evidence/engine-results.json").write_text(json.dumps(evidence,indent=2,allow_nan=False))
+          print("All ten walk-forward fingerprints and published HMM/RL outcomes verified by original engine")
+          for target,w in p["walk_forward"].items():
+              print(target, [f["predictions_sha256"] for f in w["folds"]])
+          PY
+      - name: Browser HTTP tests and authentic screenshots
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/markov-browser"
+          "$RUNNER_TEMP/markov-browser/bin/python" -m pip install playwright==1.52.0
+          "$RUNNER_TEMP/markov-browser/bin/python" -m playwright install --with-deps chromium
+          .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > certification-evidence/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:8000/api/health; then break; fi; sleep 2; done
+          curl -fsS http://127.0.0.1:8000/api/health
+          "$RUNNER_TEMP/markov-browser/bin/python" .github/markov-certification/browser_http.py | tee certification-evidence/browser-tests.txt
+      - name: Audit installed dependencies
+        if: always()
+        run: |
+          set -euo pipefail
+          test -d .venv
+          python -m venv "$RUNNER_TEMP/markov-audit"
+          "$RUNNER_TEMP/markov-audit/bin/python" -m pip install pip-audit==2.9.0
+          site=$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
+          "$RUNNER_TEMP/markov-audit/bin/python" -m pip_audit --path "$site" --format json --output certification-evidence/dependency-audit.json
+      - name: Evidence checksums
+        if: always()
+        run: |
+          mkdir -p certification-evidence
+          cd certification-evidence
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: markov-certification-evidence
+          path: certification-evidence/
+          retention-days: 14
+          if-no-files-found: error
