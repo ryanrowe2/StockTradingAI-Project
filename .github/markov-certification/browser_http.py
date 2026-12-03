@@ -5,7 +5,7 @@ import os
 import sys
 from pathlib import Path
 from urllib.request import urlopen
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 BASE = "http://127.0.0.1:8000"
 OUT = Path("certification-evidence")
@@ -53,12 +53,12 @@ with sync_playwright() as p:
     page.on("console",lambda m:csp.append(m.text) if m.type=="error" and ("Content Security Policy" in m.text or "Refused to" in m.text) else None)
     page.on("requestfailed",lambda r:failed.append(r.url+" "+str(r.failure)))
     page.goto(BASE,wait_until="networkidle",timeout=120000)
-    page.wait_for_function("document.querySelector('#mode').textContent === 'ENGINE ARTIFACT'",timeout=120000)
+    expect(page.locator("#mode")).to_have_text("ENGINE ARTIFACT", timeout=120000)
     assert page.locator("#notice").is_hidden()
     def ready(title,min_charts=0):
         page.get_by_role("heading",name=title,exact=True).first.wait_for(timeout=120000)
         if min_charts:
-            page.wait_for_function("(n) => document.querySelectorAll('.js-plotly-plot').length >= n",arg=min_charts,timeout=120000)
+            page.locator(".js-plotly-plot").nth(min_charts-1).locator(".main-svg").first.wait_for(state="visible",timeout=120000)
         page.wait_for_load_state("networkidle",timeout=120000)
         assert not page.locator("#content .error").count()
         assert not page.locator("#content .empty").count()
@@ -98,7 +98,8 @@ with sync_playwright() as p:
     page.set_viewport_size({"width":390,"height":844})
     page.locator("[data-page=strategy]").click()
     ready("Strategy replay",3)
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2")
+    layout = page.context.new_cdp_session(page).send("Page.getLayoutMetrics")
+    assert layout["cssContentSize"]["width"] <= layout["cssLayoutViewport"]["clientWidth"] + 2
     page.screenshot(path=OUT/"markov-mobile.png",full_page=True)
     assert not errors and not csp and not failed,(errors,csp,failed)
     browser.close()
