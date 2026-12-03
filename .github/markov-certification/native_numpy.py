@@ -18,6 +18,19 @@ def run(*args):
         for line in p.stdout:
             f.write(line); print(line,end="",flush=True)
         if p.wait(): raise RuntimeError("Experiment command failed: "+repr(args))
+if "--certify-adopted" in sys.argv:
+    import numpy
+    assert numpy.__version__ == version
+    assert sum(line.startswith("numpy=="+version+" ") for line in base.read_text().splitlines()) == 1
+    (out/"native-certified.lock.txt").write_bytes(base.read_bytes())
+    os.environ["LOKY_MAX_CPU_COUNT"]="1"
+    os.environ["OPENBLAS_NUM_THREADS"]="1"
+    run(sys.executable,"-m","pip","check")
+    run(sys.executable,"-c","from app.research import walk_forward, bayesian, hmm_and_strategy, market_history, assert_certified; h=market_history(); r,s=hmm_and_strategy(); assert_certified({'overview':{'validated_rows':len(h),'tickers':int(h.Name.nunique()),'excluded_rows':93612-len(h)},'bayesian':{'close_to_close':bayesian('close_to_close')},'regimes':r,'strategy':s}); walk_forward(True); print('Native certified: all ten fingerprints and HMM/RL results match')")
+    (out/"result.json").write_text(json.dumps({"status":"passed","numpy":version,"adopted":True,"lock_sha256":hashlib.sha256(base.read_bytes()).hexdigest()}))
+    manifest = "".join(hashlib.sha256(p.read_bytes()).hexdigest()+"  "+p.name+"\n" for p in sorted(out.iterdir()) if p.is_file() and p.name!="SHA256SUMS.txt")
+    (out/"SHA256SUMS.txt").write_text(manifest)
+    sys.exit(0)
 try:
     with tempfile.TemporaryDirectory() as temp:
         d=Path(temp)

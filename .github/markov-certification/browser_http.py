@@ -98,9 +98,37 @@ with sync_playwright() as p:
     page.set_viewport_size({"width":390,"height":844})
     page.locator("[data-page=strategy]").click()
     ready("Strategy replay",3)
-    layout = page.context.new_cdp_session(page).send("Page.getLayoutMetrics")
-    assert layout["cssContentSize"]["width"] <= layout["cssLayoutViewport"]["clientWidth"] + 2
+    # Keep the original width assertion. Record real DOM geometry on failure.
+    cdp = page.context.new_cdp_session(page)
+    def verify_width(label):
+        layout = cdp.send("Page.getLayoutMetrics")
+        root = cdp.send("DOM.getDocument")["root"]["nodeId"]
+        bounds = {}
+        for selector in ("body", ".sidebar", "nav", "main", "#content", ".metrics", ".cols", ".table-scroll"):
+            node = cdp.send("DOM.querySelector", {"nodeId": root, "selector": selector})["nodeId"]
+            if node:
+                try:
+                    model = cdp.send("DOM.getBoxModel", {"nodeId": node})["model"]
+                    bounds[selector] = {"width": model["width"], "border": model["border"]}
+                except Exception as exc:
+                    bounds[selector] = {"diagnostic_error": str(exc)}
+        record = {"label": label, "layout": layout, "elements": bounds}
+        with (OUT/"responsive-geometry.jsonl").open("a", encoding="utf-8") as f:
+            f.write(json.dumps(record)+"\n")
+        print("Responsive geometry", label, layout["cssContentSize"]["width"], layout["cssLayoutViewport"]["clientWidth"], flush=True)
+        assert layout["cssContentSize"]["width"] <= layout["cssLayoutViewport"]["clientWidth"] + 2, record
+    for width in (320, 390, 480, 768, 900, 1440):
+        page.set_viewport_size({"width":width,"height":844})
+        page.wait_for_timeout(350)  # Plotly responsive resize debounce.
+        verify_width("strategy-"+str(width))
+    page.set_viewport_size({"width":390,"height":844})
+    page.wait_for_timeout(350)
+    verify_width("strategy-mobile-capture")
     page.screenshot(path=OUT/"markov-mobile.png",full_page=True)
+    for view, title, charts in (("market","Market explorer",5),("bayesian","Bayesian prediction",1),("regimes","Market regimes",3),("walk","Walk-forward research",2),("integrity","Research integrity",0)):
+        page.locator("[data-page="+view+"]").click()
+        ready(title, charts)
+        verify_width(view+"-390")
     assert not errors and not csp and not failed,(errors,csp,failed)
     browser.close()
 print("All six full-engine views, browser controls, responsive layout, HTTP and CSP passed",flush=True)
