@@ -2,6 +2,10 @@
 
 **An interactive quantitative research laboratory for historical equity modeling, causal market-regime inference, and frozen-policy trading experiments.**
 
+Originating in a collaborative 2025 UC San Diego project, my recorded contributions include technical indicators, Gaussian HMM integration, the Q-learning agent and the HMM/RL notebook. [Attribution and original commit evidence](ATTRIBUTION.md).
+
+[Run locally](#run-locally) · [Research results](#historical-research-results) · [Reproduce the experiments](#reproduce-the-original-research)
+
 [![Research and application certification](https://github.com/ryanrowe2/StockTradingAI-Project/actions/workflows/markov-certification.yml/badge.svg?branch=markov-certification-v2)](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47219527770)
 
 ![Markov market explorer running the verified historical research engine](docs/screenshots/markov-market-explorer.png)
