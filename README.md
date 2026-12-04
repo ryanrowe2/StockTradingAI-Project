@@ -93,7 +93,16 @@ The original computational modules remain in [scripts/](scripts/). The new [app/
 
 ## Run locally
 
-Use Ubuntu 24.04 and Python 3.12, the certified full-engine environment. From the repository root:
+Use Ubuntu 24.04 and Python 3.12, the certified full-engine environment. Git and Python's `venv` module are required. The historical dataset is bundled; no separate dataset download or account is required.
+
+Clone the repository and enter its root:
+
+```bash
+git clone --branch Milestone3 https://github.com/ryanrowe2/StockTradingAI-Project.git
+cd StockTradingAI-Project
+```
+
+From the repository root:
 
 ```bash
 python3.12 -m venv .venv
