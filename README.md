@@ -132,8 +132,8 @@ See the [experiment guide](docs/README_experiments.md), [engineering notes](docs
 The full application was tested on Ubuntu 24.04 with Python 3.12. Git and Python's `venv` module are required; historical data is bundled.
 
 ```bash
-git clone --branch Milestone3 https://github.com/ryanrowe2/StockTradingAI-Project.git
-cd StockTradingAI-Project
+git clone --branch Milestone3 https://github.com/ryanrowe2/markov.git
+cd markov
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --only-binary=:all: pip==26.3

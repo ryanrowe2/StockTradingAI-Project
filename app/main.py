@@ -32,7 +32,7 @@ class Engine:
         p=research.load_artifact()
         return {'source_commit':research.SOURCE_COMMIT,'source_hashes':p['source_hashes'],
                 'walk_forward_reexecuted':p['walk_forward_reexecuted'],'data_manifest':research.read_json(research.ROOT/'docs/source_data_manifest.json'),
-                'published_ci':'https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/46095185266'}
+                'published_ci':'https://github.com/ryanrowe2/markov/actions/runs/46095185266'}
 
 
 @lru_cache(maxsize=1)
