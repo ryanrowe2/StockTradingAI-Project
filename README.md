@@ -88,7 +88,7 @@ The AAPL experiment measures dollar profit and loss for a one-share position, in
 
 | Slippage | Q-learning P/L | Buy-and-hold P/L |
 | --- | ---: | ---: |
-| 0 bps | +$29.10 | +$53.07 |
+| 0 bps | **+$29.10** | **+$53.07** |
 | 10 bps | +$18.95 | +$52.96 |
 | 25 bps | +$3.71 | +$52.78 |
 
