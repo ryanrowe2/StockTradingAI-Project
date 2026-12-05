@@ -1,0 +1,1 @@
+All engine results and source hashes exactly match the committed certification evidence. Both walk-forward studies and all ten prediction fingerprints match.

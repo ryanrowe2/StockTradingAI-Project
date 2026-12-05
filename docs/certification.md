@@ -26,17 +26,26 @@ The downloaded ZIP digests matched GitHub's recorded values. All 22 Ubuntu and t
 
 ## Application screenshots
 
-Screenshots captured in Chromium during application certification.
+Screenshots captured in Chromium during the December 4, 2026 presentation update ([run 47456372749](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47456372749), source commit `5e70c9e748ce27dd4d859088f73b0ff5ae59b805`).
 
 | Screenshot | SHA-256 |
 | --- | --- |
-| [Market explorer](screenshots/markov-market-explorer.png) | `e8796811778513b9911c5901c4c68ab5b7dfb446f2361965c0a39b8345838a80` |
-| [Bayesian prediction](screenshots/markov-bayesian.png) | `d0f624b9c2e4f6fc81d4f1b0f2764ecf4477abd86657a0c172803fe37a9ffca9` |
-| [Market regimes](screenshots/markov-regimes.png) | `fabc5e89a6b13925e29ab195f7c24d9d83700f9756726c5f8e885e9f08e80b47` |
-| [Strategy replay](screenshots/markov-strategy-replay.png) | `c4f89d9545177aee49b3479d21396946f02bf6261e068f41ceb4a6a26c1800f3` |
-| [Walk-forward research](screenshots/markov-research-validation.png) | `968720dd45e17eac15dbbdfb3affea9f26353fb7b3013482f735acb0b2c96596` |
-| [Mobile strategy replay](screenshots/markov-mobile.png) | `a03c3601e6e9436f7e99fffabf8650b4bf10bb867e645a69b984ac37f659ef03` |
+| [Market explorer](screenshots/markov-market-explorer.png) | `ab60be1ea4fdeb7d6da1455c9afb60ea3574ef24302116c1ff457b463e70e9ee` |
+| [Bayesian prediction](screenshots/markov-bayesian.png) | `99e77f34890b0639e950ef9cfdbeb221fc672abff4ba0050276b371feec6bbab` |
+| [Market regimes](screenshots/markov-regimes.png) | `debc609159d94f4003561ef68a92079dc587b22109d9a824c34a84a7beb5ad70` |
+| [Strategy replay](screenshots/markov-strategy-replay.png) | `aec47763e4afce0437c5683551f7a4a8f08b1a960fe688c681413c7d19c43aa2` |
+| [Walk-forward research](screenshots/markov-research-validation.png) | `cbee6a47083ada708071ac3cc543612c07a802239a99045e2b9d7e87fdf9b39c` |
+| [Mobile strategy replay](screenshots/markov-mobile.png) | `6ffc2d16b26437ba1557a19765cb1ba5e91fe735c1ffb70b44a46731086b8420` |
+
+## Presentation verification (December 4, 2026)
+
+The full research engine was rerun using the existing hash-locked dependencies. All engine results and source hashes matched the original certification evidence, including both walk-forward studies and all ten prediction fingerprints. All 25 application tests and the six-view browser suite passed; all twelve viewport checks passed. The browser-test summary is byte-identical to the original. The original certification evidence above is retained.
+
+- [Numerical equivalence](certification/evidence/presentation-numeric-equivalence.txt)
+- [Application tests](certification/evidence/presentation-app-tests.txt)
+- [Responsive geometry](certification/evidence/presentation-responsive-geometry.jsonl)
+- Capture archive 15904718665: `68d449cbb9dda4d0feb3b64453520ce446f68070956a4c9b8d57ff5bdf848b6c`.
 
 ## Release integrity
 
-The root [SHA-256 release manifest](../RELEASE-SHA256SUMS.txt) records all tracked file bytes except the manifest itself. Run `sha256sum -c RELEASE-SHA256SUMS.txt` from the root of the exact publication tree. The publication layer adds documentation and authentic evidence to the certified engineering baseline; it does not change research or application source, tests, security policy, dependency locks, or the original license.
+The root [SHA-256 release manifest](../RELEASE-SHA256SUMS.txt) records all tracked file bytes except the manifest itself. Run `sha256sum -c RELEASE-SHA256SUMS.txt` from the root of the exact publication tree. The publication layer adds documentation and evidence to the certified engineering baseline. The presentation update changes interface copy and the matching browser assertions; research computations, original regression tests, security policy, dependency locks and the original license are unchanged.
