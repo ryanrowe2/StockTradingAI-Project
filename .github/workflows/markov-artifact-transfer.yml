@@ -1,0 +1,127 @@
+name: Stage certified Markov presentation evidence
+on:
+  push:
+    branches: [markov-explainability-artifact-transfer]
+permissions:
+  contents: read
+jobs:
+  stage-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: b321e0667772d2f8e2ef7dfb3323c8c9aa9c12ea
+          fetch-depth: 0
+      - name: Verify and stage existing certified captures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b321e0667772d2f8e2ef7dfb3323c8c9aa9c12ea
+          test "$(git ls-remote origin refs/heads/docs/markov-explainability | cut -f1)" = b321e0667772d2f8e2ef7dfb3323c8c9aa9c12ea
+          test "$(git diff --name-only HEAD 8071191ef594798629228b12a2ca06f320f7cc61)" = .github/workflows/markov-certification.yml
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47493380390" > "$RUNNER_TEMP/run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/47493380390/jobs" > "$RUNNER_TEMP/jobs.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15921483340" > "$RUNNER_TEMP/artifact.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15921483340/zip" > "$RUNNER_TEMP/capture.zip"
+          python - <<'PY'
+          import hashlib, json, os, subprocess, zipfile
+          from pathlib import Path
+
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          run = json.loads((tmp/"run.json").read_text())
+          jobs = json.loads((tmp/"jobs.json").read_text())
+          meta = json.loads((tmp/"artifact.json").read_text())
+          digest = lambda b: hashlib.sha256(b).hexdigest()
+          assert run["head_sha"] == "8071191ef594798629228b12a2ca06f320f7cc61"
+          assert run["conclusion"] == "success"
+          assert jobs["total_count"] == 5 and all(j["conclusion"] == "success" for j in jobs["jobs"])
+          assert meta["id"] == 15921483340 and meta["workflow_run"]["id"] == 47493380390
+          expected = "98138c96e898114ba717687e97e6304552685828df8abb4e310dc76e111ef574"
+          assert meta["digest"] == "sha256:" + expected
+          assert digest((tmp/"capture.zip").read_bytes()) == expected
+          z = zipfile.ZipFile(tmp/"capture.zip")
+          entries = z.namelist()
+          assert len(entries) == len(set(entries))
+          checks = {}
+          for line in z.read("SHA256SUMS.txt").decode().splitlines():
+              h, name = line.split(None, 1)
+              name = name.removeprefix("./")
+              assert name not in checks and digest(z.read(name)) == h
+              checks[name] = h
+          assert len(checks) == 22 and set(checks) == set(entries) - {"SHA256SUMS.txt"}
+          assert z.read("candidate-commit.txt").decode().strip() == run["head_sha"]
+          evidence = Path("docs/certification/evidence")
+          original = (evidence/"engine-results.json").read_bytes()
+          assert z.read("engine-results.json") == original
+          assert digest(original) == "950e00468524e7a72c25b1797733d20c682856d08e11b295138123b72988621f"
+          assert "555 passed" in z.read("research-tests.txt").decode()
+          assert "25 passed" in z.read("app-tests.txt").decode()
+          assert "All six full-engine views, browser controls, responsive layout, HTTP and CSP passed" in z.read("browser-tests.txt").decode()
+          assert len(z.read("responsive-geometry.jsonl").splitlines()) == 12
+          audit = json.loads(z.read("dependency-audit.json"))
+          assert len(audit["dependencies"]) == 99 and not any(d["vulns"] for d in audit["dependencies"])
+          captures = {
+              "Market explorer": "markov-market-explorer.png",
+              "Bayesian prediction": "markov-bayesian.png",
+              "Market regimes": "markov-regimes.png",
+              "Strategy replay": "markov-strategy-replay.png",
+              "Walk-forward research": "markov-research-validation.png",
+              "Mobile strategy replay": "markov-mobile.png",
+          }
+          changed = []
+          for name in captures.values():
+              p = Path("docs/screenshots")/name
+              b = z.read(name)
+              assert b.startswith(b"\x89PNG\r\n\x1a\n")
+              p.write_bytes(b)
+              changed.append(str(p))
+          for name in ("app-tests.txt", "browser-tests.txt", "responsive-geometry.jsonl", "notebook-check.txt", "dependency-audit.json"):
+              p = evidence/("explainability-"+name)
+              p.write_bytes(z.read(name))
+              changed.append(str(p))
+          p = evidence/"explainability-numeric-equivalence.txt"
+          p.write_text("All engine-results.json bytes match the committed original certification evidence. SHA-256: "+digest(original)+"\nBoth full walk-forward studies, ten prediction fingerprints, Bayesian models, HMM regimes and Q-learning results match.\n", encoding="utf-8")
+          changed.append(str(p))
+          p = Path("docs/certification.md")
+          doc = p.read_text(encoding="utf-8")
+          for name in captures.values():
+              doc = doc.replace("(screenshots/"+name+")", "(https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/"+name+")")
+          doc = doc.replace("## Application screenshots\n", "## Previous application screenshots\n", 1)
+          section = [
+              "## Comprehensive presentation revision",
+              "",
+              "The revised dashboard was captured in Chromium over real loopback HTTP during [run 47493380390](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47493380390). Candidate source: `b321e0667772d2f8e2ef7dfb3323c8c9aa9c12ea`; isolated certification commit: `8071191ef594798629228b12a2ca06f320f7cc61` (the sole difference is the temporary workflow trigger). All five jobs passed, with 555 original regression tests per environment, 25 application tests, all three notebook reproductions, six browser views, twelve responsive checks and a clean audit of 99 packages. The engine-results file is byte-identical to the original certified evidence.",
+              "",
+              "| Archive | Artifact ID | SHA-256 |",
+              "| --- | --- | --- |",
+              "| Ubuntu full engine | 15921483340 | `"+expected+"` |",
+              "| macOS native | 15921657135 | `b8cb61d189fa9acba866f24231cd2078a04d42dfc60264ed218d93d0af5069bf` |",
+              "| Windows native | 15921626848 | `eecf9a7b0f9b388ca69d313a82fbb5e2b26d6d61bcf7c83f485d004d2e050aa2` |",
+              "",
+              "| Current screenshot | SHA-256 |",
+              "| --- | --- |",
+          ]
+          section.extend("| ["+title+"](screenshots/"+name+") | `"+checks[name]+"` |" for title,name in captures.items())
+          section.extend(["", "[Numerical equivalence](certification/evidence/explainability-numeric-equivalence.txt) · [Application tests](certification/evidence/explainability-app-tests.txt) · [Browser tests](certification/evidence/explainability-browser-tests.txt) · [Responsive geometry](certification/evidence/explainability-responsive-geometry.jsonl) · [Notebook reproduction](certification/evidence/explainability-notebook-check.txt) · [Dependency audit](certification/evidence/explainability-dependency-audit.json)", ""])
+          assert "## Release integrity" in doc
+          p.write_text(doc.replace("## Release integrity", "\n".join(section)+"\n## Release integrity", 1), encoding="utf-8")
+          changed.append(str(p))
+          subprocess.run(["git","add","--",*changed],check=True)
+          manifest = Path("RELEASE-SHA256SUMS.txt")
+          paths = subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
+          manifest.write_text("".join(digest(subprocess.check_output(["git","show",":"+name]))+"  "+name+"\n" for name in sorted(set(paths)-{"","RELEASE-SHA256SUMS.txt"})), encoding="utf-8")
+          subprocess.run(["git","add","--",str(manifest)],check=True)
+          actual = set(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          assert actual == set(changed)|{str(manifest)}, actual
+          subprocess.run(["sha256sum","-c",str(manifest)],check=True)
+          print("Verified existing certification and prepared",len(actual),"release files")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish certified Markov presentation captures and evidence"
+          git push origin HEAD:refs/heads/docs/markov-explainability
