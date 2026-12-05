@@ -31,6 +31,28 @@ Open `http://127.0.0.1:8000`. Preparation verifies source manifests, fits the or
 
 The prediction views show models fitted across the full historical sample; selecting a symbol changes the chart rather than refitting the model. The HMM and Q-learning views explore AAPL. The agent combines the inferred HMM state, binned return, binned RSI and its position to select an action. Trades execute at the next open. Both strategies value open positions at the last close. The HMM’s state numbers identify learned indicator patterns.
 
+## Local API
+
+The dashboard uses JSON endpoints to retrieve prepared results. For example, after setup:
+
+```bash
+curl 'http://127.0.0.1:8000/api/overview'
+```
+
+The historical engine returns:
+
+```json
+{
+  "source_rows": 93612,
+  "validated_rows": 93435,
+  "tickers": 31,
+  "excluded_rows": 177,
+  "mode": "engine"
+}
+```
+
+To inspect a specific stock and period, request `/api/market/AAPL?start=2017-12-01&end=2017-12-31`. To compare prediction models, request `/api/bayesian?target=close_to_close&ticker=AAPL`. The latter returns overall test metrics, fitted probability tables and predictions for the selected stock. The strategy endpoint, `/api/strategy?bps=25`, selects the replay with 0.25% adverse execution slippage.
+
 ## Validation and security
 
 ```sh
