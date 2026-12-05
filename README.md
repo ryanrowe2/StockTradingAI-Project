@@ -27,6 +27,8 @@ The models estimate the probability of an upward move using recent price behavio
 
 Each feature is assigned to a quantile bin. A conditional probability table then describes how often the target moves up or down given that combination of feature bins, with a Bayesian prior smoothing the estimates.
 
+For a concrete example from the fitted close-to-close baseline, the lowest bins of all three features correspond to a daily return below roughly −0.75%, intraday return below −0.67% and a daily range below 1.18% of the opening price. The associated conditional probability table gives a 54.28% probability of an upward move and 45.72% for down or unchanged. These are the model's fitted probabilities for that combination, not an individual stock's realized result.
+
 Two targets are evaluated: movement from today's close to the next session's close, and movement from the next session's open to its close. The latter isolates price movement after the assumed execution time.
 
 ![Bayesian predictions and conditional probability tables](docs/screenshots/markov-bayesian.png)
@@ -36,6 +38,8 @@ Two targets are evaluated: movement from today's close to the next session's clo
 The Gaussian HMM learns three recurring statistical states from AAPL's moving average, RSI and MACD. Each state has its own distribution of indicator values; a transition matrix describes how likely the model is to remain in a state or move to another.
 
 The model is fitted using the training period. As each subsequent day's indicators become available, forward filtering updates the estimated state using only observations available through that day. State numbers identify learned statistical patterns rather than predefined bull or bear markets.
+
+In the historical AAPL test, 302 of the 600 complete test observations belong to state 2. The distribution chart summarizes those assignments, while the transition matrix describes the fitted probabilities of changing state between adjacent sessions.
 
 ![Inferred AAPL regimes and transition probabilities](docs/screenshots/markov-regimes.png)
 
@@ -88,7 +92,7 @@ The AAPL experiment measures dollar profit and loss for a one-share position, in
 | 10 bps | +$18.95 | +$52.96 |
 | 25 bps | +$3.71 | +$52.78 |
 
-At 25 basis points (0.25%) of adverse slippage per execution, the agent's profit falls to $3.71. Buy-and-hold performs better in all three scenarios. The comparison illustrates how trading frequency and execution costs can affect a learned strategy.
+At 25 basis points (0.25%) of adverse slippage per execution, the agent's profit falls to $3.71. Buy-and-hold performs better in all three scenarios. The agent makes 81 trades in each scenario. The comparison illustrates how trading frequency and execution costs can affect a learned strategy.
 
 ## System architecture
 
