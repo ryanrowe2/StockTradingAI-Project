@@ -1,0 +1,93 @@
+name: Verify and capture Markov presentation update
+on:
+  push:
+    branches: [docs/markov-copy-refinement]
+    paths: [.github/workflows/capture-pr27-screenshots.yml]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    if: github.repository == 'ryanrowe2/StockTradingAI-Project'
+    env:
+      LOKY_MAX_CPU_COUNT: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: 5e70c9e748ce27dd4d859088f73b0ff5ae59b805
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify candidate hashes and install original hash-locked environment
+        run: |
+          set -euo pipefail
+          sha256sum -c RELEASE-SHA256SUMS.txt
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: pip==26.3
+          .venv/bin/python -m pip install --require-hashes -r requirements-repro-py312.txt -r requirements-app.lock.txt
+          .venv/bin/python -m pip check
+          node --check app/static/main.js
+      - name: Prepare full research and confirm exact original numerical evidence
+        run: |
+          set -euo pipefail
+          mkdir -p certification-evidence
+          .venv/bin/python -m app.prepare --verify-walk-forward | tee certification-evidence/preparation.txt
+          .venv/bin/python -m pytest app/tests -q | tee certification-evidence/app-tests.txt
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          from app.research import load_artifact
+          p=load_artifact()
+          evidence={"overview":p["overview"],"bayesian":{k:{x:v[x] for x in ("majority_accuracy","observations","train_end","validation_end","baseline","enhanced")} for k,v in p["bayesian"].items()},"regime_counts":{x:p["regimes"][x] for x in ("train_counts","test_counts")},"strategy":[{k:v for k,v in s.items() if k!="ledger"} for s in p["strategy"]["scenarios"]],"walk_forward":p["walk_forward"],"source_hashes":p["source_hashes"]}
+          baseline=json.loads(Path("docs/certification/evidence/engine-results.json").read_text())
+          assert evidence==baseline,"Numerical or source-provenance drift"
+          print("MARKOV_NUMERIC_EQUIVALENCE: all engine results and source hashes exactly match committed certification evidence",flush=True)
+          for target,w in p["walk_forward"].items():
+              print(target,[f["predictions_sha256"] for f in w["folds"]])
+          Path("certification-evidence/numeric-equivalence.txt").write_text("All engine results and source hashes exactly match the committed certification evidence. Both walk-forward studies and all ten prediction fingerprints match.\n")
+          PY
+      - name: Capture six views using the existing full-engine browser certification
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/markov-browser"
+          "$RUNNER_TEMP/markov-browser/bin/python" -m pip install playwright==1.52.0
+          "$RUNNER_TEMP/markov-browser/bin/python" -m playwright install --with-deps chromium
+          .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > certification-evidence/server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do if curl -fsS http://127.0.0.1:8000/api/health; then break; fi; sleep 2; done
+          curl -fsS http://127.0.0.1:8000/api/health
+          "$RUNNER_TEMP/markov-browser/bin/python" .github/markov-certification/browser_http.py | tee certification-evidence/browser-tests.txt
+      - name: Store exact screenshots and new browser evidence as Git blobs without changing branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, base64, json, subprocess
+          root=Path('certification-evidence')
+          names=['markov-market-explorer.png','markov-bayesian.png','markov-regimes.png','markov-strategy-replay.png','markov-research-validation.png','markov-mobile.png','browser-tests.txt','responsive-geometry.jsonl','app-tests.txt','numeric-equivalence.txt']
+          for name in names:
+              data=(root/name).read_bytes()
+              assert len(data)>0 and len(data)<5_000_000
+              if name.endswith('.png'): assert data.startswith(b'\x89PNG\r\n\x1a\n')
+              payload=json.dumps({'encoding':'base64','content':base64.b64encode(data).decode('ascii')})
+              result=json.loads(subprocess.check_output(['gh','api','--method','POST','repos/ryanrowe2/StockTradingAI-Project/git/blobs','--input','-'],input=payload.encode()))
+              print('CAPTURE_BLOB',name,hashlib.sha256(data).hexdigest(),result['sha'],flush=True)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: markov-pr27-browser-captures
+          path: |
+            certification-evidence/*.png
+            certification-evidence/browser-tests.txt
+            certification-evidence/responsive-geometry.jsonl
+            certification-evidence/app-tests.txt
+            certification-evidence/numeric-equivalence.txt
+          if-no-files-found: error
+          retention-days: 14
