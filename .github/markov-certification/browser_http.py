@@ -53,7 +53,7 @@ with sync_playwright() as p:
     page.on("console",lambda m:csp.append(m.text) if m.type=="error" and ("Content Security Policy" in m.text or "Refused to" in m.text) else None)
     page.on("requestfailed",lambda r:failed.append(r.url+" "+str(r.failure)))
     page.goto(BASE,wait_until="networkidle",timeout=120000)
-    expect(page.locator("#mode")).to_have_text("ENGINE ARTIFACT", timeout=120000)
+    expect(page.locator("#mode")).to_have_text("DATA READY", timeout=120000)
     assert page.locator("#notice").is_hidden()
     def ready(title,min_charts=0):
         page.get_by_role("heading",name=title,exact=True).first.wait_for(timeout=120000)
@@ -94,7 +94,7 @@ with sync_playwright() as p:
     page.screenshot(path=OUT/"markov-research-validation.png",full_page=True)
     page.locator("[data-page=integrity]").click()
     ready("Research integrity")
-    page.get_by_text("Prepared artifact source hashes",exact=True).wait_for(timeout=120000)
+    page.get_by_text("Source file checksums",exact=True).wait_for(timeout=120000)
     page.set_viewport_size({"width":390,"height":844})
     page.locator("[data-page=strategy]").click()
     ready("Strategy replay",3)

@@ -1,6 +1,6 @@
 # Markov — Quantitative Research Lab
 
-Markov exposes the original historical research engine through six interactive local research views. The project began as collaborative UC San Diego research in 2025. The interface is not a live market feed, brokerage service, financial recommendation or evidence of profitable trading.
+Markov exposes the original historical research engine through six interactive local research views. The project began as collaborative UC San Diego research in 2025.
 
 ## Certified local installation
 
@@ -16,7 +16,7 @@ python -m app.prepare --verify-walk-forward
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000`. Preparation verifies source manifests, fits the original historical models, executes the notebook-equivalent AAPL strategy, checks replay P/L against the original simulator, verifies notebook aggregates, and reruns both full walk-forward experiments including all ten prediction fingerprints. The result is `data/generated/markov_research.json`, an untracked local artifact. A missing or stale artifact fails closed. Browser requests do not trigger model fitting. Restart the server after regenerating the artifact.
+Open `http://127.0.0.1:8000`. Preparation verifies source manifests, fits the original historical models, executes the notebook-equivalent AAPL strategy, checks replay P/L against the original simulator, verifies notebook aggregates, and reruns both full walk-forward experiments including all ten prediction fingerprints. The result is `data/generated/markov_research.json`, an untracked local artifact. The application requires an up-to-date results file. Browser requests do not trigger model fitting. Restart the server after regenerating the artifact.
 
 ## Views
 
@@ -39,6 +39,6 @@ python -m pytest app/tests -q
 python -m scripts.refresh_notebooks --check
 ```
 
-The certified application uses loopback HTTP, a trusted-host allowlist, strict script CSP, no-store responses and disabled interactive API documentation. No account, live feed, order execution or remote service is required. Do not expose this local research service to an untrusted network. The application lock is the exact audited additional Linux wheel set; use the platform-specific research lock for original native research reproduction.
+The certified application uses loopback HTTP, a trusted-host allowlist, strict script CSP, no-store responses and disabled interactive API documentation. Runs locally using the bundled historical dataset. Do not expose this local research service to an untrusted network. The application lock is the exact audited additional Linux wheel set; use the platform-specific research lock for original native research reproduction.
 
 See [certification evidence](certification.md), [original research documentation](original-research-readme.md), [engineering notes](engineering-notes.md), [experiment guide](README_experiments.md), [attribution](../ATTRIBUTION.md) and [dataset provenance](../data/raw/README.md).

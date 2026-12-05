@@ -1,8 +1,8 @@
 # Markov — Probabilistic Stock Trading AI
 
-**An interactive quantitative research laboratory for historical equity modeling, causal market-regime inference, and frozen-policy trading experiments.**
+**A quantitative research platform for Bayesian prediction, Gaussian hidden Markov models and Q-learning.**
 
-Originating in a collaborative 2025 UC San Diego project, my recorded contributions include technical indicators, Gaussian HMM integration, the Q-learning agent and the HMM/RL notebook. [Attribution and original commit evidence](ATTRIBUTION.md).
+Developed as a team research project at UC San Diego in 2025. My contributions include technical indicators, Gaussian HMM integration, the Q-learning agent and the HMM/RL notebook. [Attribution and original commit evidence](ATTRIBUTION.md).
 
 [Run locally](#run-locally) · [Research results](#historical-research-results) · [Reproduce the experiments](#reproduce-the-original-research)
 
@@ -10,7 +10,7 @@ Originating in a collaborative 2025 UC San Diego project, my recorded contributi
 
 ![Markov market explorer running the verified historical research engine](docs/screenshots/markov-market-explorer.png)
 
-*Authentic Chromium capture from the certified full-engine application. Historical research, not live trading.*
+*AAPL price history and technical indicators.*
 
 ## Project at a glance
 
@@ -20,7 +20,7 @@ Originating in a collaborative 2025 UC San Diego project, my recorded contributi
 | 31 historical equities, 2006–2017 | 90.3% branch-aware coverage; six module floors | Python, FastAPI, Plotly, HTML/CSS/JavaScript |
 | Bayesian networks, Gaussian HMM, Q-learning | Three reproduced notebooks; ten exact prediction fingerprints | Local-only HTTP service; responsive browser interface |
 
-Markov exposes the original collaborative UC San Diego research engine through a reproducible, local research interface. Preparation fits the historical models offline, verifies the original experimental evidence, and produces a local research artifact. The interface reads that artifact and the verified source data.
+Markov brings the original research into an interactive browser application. The setup process fits the models, reproduces the experiments and saves the results for the application.
 
 ## Interactive application
 
@@ -34,14 +34,14 @@ Markov exposes the original collaborative UC San Diego research engine through a
 | Research integrity | Review source-file provenance, model preparation hashes and published verification records. |
 
 <table>
-<tr><td width="50%"><img src="docs/screenshots/markov-regimes.png" alt="Actual full-engine HMM regime view"></td><td width="50%"><img src="docs/screenshots/markov-research-validation.png" alt="Actual full-engine walk-forward research view"></td></tr>
+<tr><td width="50%"><img src="docs/screenshots/markov-regimes.png" alt="Gaussian HMM regime analysis"></td><td width="50%"><img src="docs/screenshots/markov-research-validation.png" alt="Walk-forward evaluation results"></td></tr>
 </table>
 
-[Bayesian model inspector](docs/screenshots/markov-bayesian.png) · [Strategy replay](docs/screenshots/markov-strategy-replay.png) · [390-pixel mobile application capture](docs/screenshots/markov-mobile.png)
+[Bayesian model inspector](docs/screenshots/markov-bayesian.png) · [Strategy replay](docs/screenshots/markov-strategy-replay.png) · [Mobile interface](docs/screenshots/markov-mobile.png)
 
 ## Historical research results
 
-The close-to-close chronological holdout contains 18,494 test observations. Accuracy and AUC do not establish an executable trading advantage.
+The close-to-close chronological holdout contains 18,494 test observations.
 
 | Close-to-close model | Holdout accuracy | ROC AUC |
 | --- | ---: | ---: |
@@ -58,7 +58,7 @@ The full walk-forward study uses five expanding windows for each prediction targ
 
 All four paired 95% date-block bootstrap accuracy-lift intervals include zero. See the [published aggregate results](docs/expected_walk_forward.json) and [fold-level evidence](docs/expected_walk_forward_folds.json).
 
-![Authentic strategy-replay view with historical execution sensitivity and frozen-policy ledger](docs/screenshots/markov-strategy-replay.png)
+![Q-learning strategy performance and transaction history](docs/screenshots/markov-strategy-replay.png)
 
 The historical AAPL Q-learning experiment uses one-share units, transaction fees, adverse execution slippage and a next-open buy-and-hold comparator.
 
@@ -68,7 +68,7 @@ The historical AAPL Q-learning experiment uses one-share units, transaction fees
 | 10 bps | $18.95 | $52.96 |
 | 25 bps | $3.71 | $52.78 |
 
-The policy underperformed its comparator in each certified scenario. HMM state numbers are unlabeled statistical identifiers, not predefined bull or bear regimes.
+The Q-learning policy underperformed buy-and-hold at all three slippage levels. HMM states represent statistically inferred regimes.
 
 ## Architecture
 
@@ -79,14 +79,14 @@ flowchart TD
     B --> D[Causal Gaussian HMM]
     B --> E[Frozen Q-learning replay]
     B --> F[Full walk-forward evaluation]
-    C --> G[Verified offline preparation]
+    C --> G[Model preparation]
     D --> G
     E --> G
     F --> G
-    G --> H[Local research artifact]
+    G --> H[Saved research results]
     A --> I[FastAPI historical API]
     H --> I
-    I --> J[Responsive Plotly browser interface]
+    I --> J[Plotly dashboard]
 ```
 
 The original computational modules remain in [scripts/](scripts/). The new [app/](app/) adapters verify source manifests, reproduce both full walk-forward experiments, enforce numerical equivalence, and serve a local interface. No browser request triggers model fitting. The source and original experimental details are preserved in the [archived technical README](docs/original-research-readme.md).
@@ -114,7 +114,7 @@ python -m app.prepare --verify-walk-forward
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Initial preparation performs the full historical research computation and may take several minutes. The generated artifact is local; the app rejects a missing or stale artifact. Restart the server after preparing fresh evidence. See [application documentation](docs/markov-application.md) for details.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Initial preparation performs the full historical research computation and may take several minutes. The application requires current research results. Restart the server after preparing fresh evidence. See [application documentation](docs/markov-application.md) for details.
 
 ## Engineering and verification
 
@@ -125,7 +125,7 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Initial preparation perform
 - Three notebook reproductions, two full walk-forward experiments and ten exact prediction fingerprints.
 - Zero known vulnerabilities in the audited 99-package Linux application environment on December 3, 2026.
 - Strict local-host policy, CSP, no-store responses and no live-market or brokerage routes.
-- All six application views tested over real loopback HTTP in Chromium; twelve responsive geometry assertions passed with zero document-width overflow.
+- Chromium tests cover all six views and twelve responsive layout checks.
 
 See [certification evidence and screenshot provenance](docs/certification.md), [release SHA-256 manifest](RELEASE-SHA256SUMS.txt), [application lock](requirements-app.lock.txt), and [original engineering notes](docs/engineering-notes.md).
 
@@ -153,13 +153,13 @@ See the [experiment guide](docs/README_experiments.md), [archived original READM
 | `tests/` | Original research regression suite |
 | `app/` | Historical API, preparation adapters, browser interface and application tests |
 | `data/raw/` | Historical source data and provenance |
-| `docs/` | Technical documentation, certified evidence and authentic captures |
+| `docs/` | Technical documentation, verification results and screenshots |
 | `requirements-repro-*.txt` | Environment-specific hash-locked research dependencies |
 | `requirements-app.lock.txt` | Additional audited Linux application wheels |
 
 ## Limitations
 
-This is historical research software, not a live-data feed, brokerage service or financial recommendation. It does not demonstrate a statistically established predictive edge. The strategy simulator uses simplified one-share position sizing and illustrative costs and slippage, without liquidity constraints. The full application is certified in the specified Linux/Python environment; native Windows and macOS certification covers the research engine.
+The walk-forward study found no statistically significant predictive advantage over the majority benchmark. The trading simulation assumes one-share positions, transaction fees and execution slippage. Liquidity constraints are excluded. The application was tested on Ubuntu with Python 3.12, with additional research-engine validation on Windows and macOS.
 
 ## Attribution and license
 
