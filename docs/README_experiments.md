@@ -1,6 +1,6 @@
 # Experiment Reproduction Guide
 
-This guide documents the reproducible Bayesian-network, HMM, and Q-learning experiments in the [Probabilistic Stock Trading Agent](../README.md).
+This guide documents the reproducible Bayesian-network, HMM, and Q-learning experiments in the [Markov](../README.md).
 
 ## Environment
 
@@ -173,17 +173,12 @@ The pipeline computes indicators on each ticker's chronological series independe
 | Bollinger Bands | Twenty-period mean ± two rolling standard deviations |
 | Return / Return_Lag1 | Fractional change between consecutive source-market sessions and its preceding value; unavailable across missing bars |
 
-The gap policy is intentionally feature-specific. Return and RSI differences,
-and ATR true range, require consecutive source sessions and become unavailable
-after an omitted session until their valid rolling history recovers. MA_20,
-Bollinger Bands, and MACD use an observation-count/EMA horizon over prior valid
-prices; they retain information across omitted sessions and do not claim a
-fixed calendar-time or consecutive-session horizon. This is causal and is
-explicitly regression-tested.
 | Close_Lag1 | Previous observed closing price for the same ticker |
 | Intraday_Return | (Close − Open) / Open |
 | Daily_Range | (High − Low) / Open |
 | MACD_Pct | MACD divided by current Close |
+
+Return and RSI differences, and ATR true range, require consecutive source sessions. Missing sessions interrupt these calculations until sufficient valid history is available. MA_20, Bollinger Bands and MACD instead use prior observed prices across gaps. Neither approach uses future prices.
 
 `Target_Date` is the date of that ticker's next **source-market session**, provided
 both that session and its closing price are valid. `Trend=1` when its closing price
