@@ -4,7 +4,7 @@
 
 - Certified source commit: `cd36a830c2d4dfb35b51864ab2fc8f1d84ee7459`
 - Original research base: `95e96385c4aa5f9b6b35908055f17fc31ed5638f` (Milestone3)
-- Certification run: [47219527770](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47219527770), completed December 3, 2026.
+- Certification run: [47219527770](https://github.com/ryanrowe2/markov/actions/runs/47219527770), completed December 3, 2026.
 - All five jobs succeeded: Linux Python 3.10, 3.11, 3.12; Windows Server 2025; macOS 15.
 - 555 original tests per environment, 25 application tests, 90.3177004538578% branch-aware coverage (six module-specific floors).
 - Three notebook checks, 33 bundled source files, 31 immutable upstream ticker CSVs, 93,612 source observations.
@@ -26,16 +26,16 @@ The downloaded ZIP digests matched GitHub's recorded values. All 22 Ubuntu and t
 
 ## Previous application screenshots
 
-Screenshots captured in Chromium during the December 4, 2026 presentation update ([run 47456372749](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47456372749), source commit `5e70c9e748ce27dd4d859088f73b0ff5ae59b805`).
+Screenshots captured in Chromium during the December 4, 2026 presentation update ([run 47456372749](https://github.com/ryanrowe2/markov/actions/runs/47456372749), source commit `5e70c9e748ce27dd4d859088f73b0ff5ae59b805`).
 
 | Screenshot | SHA-256 |
 | --- | --- |
-| [Market explorer](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-market-explorer.png) | `ab60be1ea4fdeb7d6da1455c9afb60ea3574ef24302116c1ff457b463e70e9ee` |
-| [Bayesian prediction](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-bayesian.png) | `99e77f34890b0639e950ef9cfdbeb221fc672abff4ba0050276b371feec6bbab` |
-| [Market regimes](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-regimes.png) | `debc609159d94f4003561ef68a92079dc587b22109d9a824c34a84a7beb5ad70` |
-| [Strategy replay](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-strategy-replay.png) | `aec47763e4afce0437c5683551f7a4a8f08b1a960fe688c681413c7d19c43aa2` |
-| [Walk-forward research](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-research-validation.png) | `cbee6a47083ada708071ac3cc543612c07a802239a99045e2b9d7e87fdf9b39c` |
-| [Mobile strategy replay](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-mobile.png) | `6ffc2d16b26437ba1557a19765cb1ba5e91fe735c1ffb70b44a46731086b8420` |
+| [Market explorer](https://github.com/ryanrowe2/markov/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-market-explorer.png) | `ab60be1ea4fdeb7d6da1455c9afb60ea3574ef24302116c1ff457b463e70e9ee` |
+| [Bayesian prediction](https://github.com/ryanrowe2/markov/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-bayesian.png) | `99e77f34890b0639e950ef9cfdbeb221fc672abff4ba0050276b371feec6bbab` |
+| [Market regimes](https://github.com/ryanrowe2/markov/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-regimes.png) | `debc609159d94f4003561ef68a92079dc587b22109d9a824c34a84a7beb5ad70` |
+| [Strategy replay](https://github.com/ryanrowe2/markov/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-strategy-replay.png) | `aec47763e4afce0437c5683551f7a4a8f08b1a960fe688c681413c7d19c43aa2` |
+| [Walk-forward research](https://github.com/ryanrowe2/markov/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-research-validation.png) | `cbee6a47083ada708071ac3cc543612c07a802239a99045e2b9d7e87fdf9b39c` |
+| [Mobile strategy replay](https://github.com/ryanrowe2/markov/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-mobile.png) | `6ffc2d16b26437ba1557a19765cb1ba5e91fe735c1ffb70b44a46731086b8420` |
 
 ## Presentation verification (December 4, 2026)
 
@@ -48,7 +48,7 @@ The full research engine was rerun using the existing hash-locked dependencies. 
 
 ## Comprehensive presentation revision
 
-The revised dashboard was captured in Chromium over real loopback HTTP during [run 47493380390](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47493380390). Candidate source: `b321e0667772d2f8e2ef7dfb3323c8c9aa9c12ea`; isolated certification commit: `8071191ef594798629228b12a2ca06f320f7cc61` (the sole difference is the temporary workflow trigger). All five jobs passed, with 555 original regression tests per environment, 25 application tests, all three notebook reproductions, six browser views, twelve responsive checks and a clean audit of 99 packages. The engine-results file is byte-identical to the original certified evidence.
+The revised dashboard was captured in Chromium over real loopback HTTP during [run 47493380390](https://github.com/ryanrowe2/markov/actions/runs/47493380390). Candidate source: `b321e0667772d2f8e2ef7dfb3323c8c9aa9c12ea`; isolated certification commit: `8071191ef594798629228b12a2ca06f320f7cc61` (the sole difference is the temporary workflow trigger). All five jobs passed, with 555 original regression tests per environment, 25 application tests, all three notebook reproductions, six browser views, twelve responsive checks and a clean audit of 99 packages. The engine-results file is byte-identical to the original certified evidence.
 
 | Archive | Artifact ID | SHA-256 |
 | --- | --- | --- |
