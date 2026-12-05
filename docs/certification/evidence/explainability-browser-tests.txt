@@ -1,0 +1,14 @@
+Full-engine HTTP numerical and provenance checks passed
+Responsive geometry strategy-320 320 320
+Responsive geometry strategy-390 390 390
+Responsive geometry strategy-480 480 480
+Responsive geometry strategy-768 768 768
+Responsive geometry strategy-900 900 900
+Responsive geometry strategy-1440 1440 1440
+Responsive geometry strategy-mobile-capture 390 390
+Responsive geometry market-390 390 390
+Responsive geometry bayesian-390 390 390
+Responsive geometry regimes-390 390 390
+Responsive geometry walk-390 390 390
+Responsive geometry integrity-390 390 390
+All six full-engine views, browser controls, responsive layout, HTTP and CSP passed

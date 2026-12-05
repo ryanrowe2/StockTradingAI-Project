@@ -71,11 +71,16 @@ with sync_playwright() as p:
     ready("Market explorer",5)
     page.locator("[data-page=bayesian]").click()
     ready("Bayesian prediction",1)
-    page.get_by_text("Bayesian network / conditional probabilities",exact=True).wait_for()
+    page.get_by_text("Bayesian network and probability tables",exact=True).wait_for()
     page.locator("#content select").last.select_option("enhanced")
     page.screenshot(path=OUT/"markov-bayesian.png",full_page=True)
     page.locator("#content select").first.select_option("next_open_to_close")
     ready("Bayesian prediction",1)
+    selected = api("bayesian?target=next_open_to_close&ticker=AAPL")
+    for key in ("baseline", "enhanced"):
+        delta = selected[key]["test"]["accuracy"] - selected["majority_accuracy"]
+        comparison = "exceeds" if delta > 0 else "trails" if delta < 0 else "matches"
+        expect(page.locator("#content .note").last).to_contain_text(f"{key.capitalize()} {comparison} the majority benchmark")
     page.locator("[data-page=regimes]").click()
     ready("Market regimes",3)
     page.screenshot(path=OUT/"markov-regimes.png",full_page=True)
@@ -93,7 +98,7 @@ with sync_playwright() as p:
     ready("Walk-forward research",2)
     page.screenshot(path=OUT/"markov-research-validation.png",full_page=True)
     page.locator("[data-page=integrity]").click()
-    ready("Research integrity")
+    ready("Data & reproducibility")
     page.get_by_text("Source file checksums",exact=True).wait_for(timeout=120000)
     page.set_viewport_size({"width":390,"height":844})
     page.locator("[data-page=strategy]").click()
@@ -125,7 +130,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(350)
     verify_width("strategy-mobile-capture")
     page.screenshot(path=OUT/"markov-mobile.png",full_page=True)
-    for view, title, charts in (("market","Market explorer",5),("bayesian","Bayesian prediction",1),("regimes","Market regimes",3),("walk","Walk-forward research",2),("integrity","Research integrity",0)):
+    for view, title, charts in (("market","Market explorer",5),("bayesian","Bayesian prediction",1),("regimes","Market regimes",3),("walk","Walk-forward research",2),("integrity","Data & reproducibility",0)):
         page.locator("[data-page="+view+"]").click()
         ready(title, charts)
         verify_width(view+"-390")

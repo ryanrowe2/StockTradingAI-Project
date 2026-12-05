@@ -1,6 +1,6 @@
 # Advanced engineering implementation notes
 
-This detailed engineering analysis was preserved verbatim from the repository's original top-level README to keep the first-pass overview concise. Return to the [project overview](../README.md#detailed-architecture-and-implementation-notes) or [experiments guide](README_experiments.md).
+These notes explain the implementation of Markov’s market calendars, feature preparation and chronological evaluation. See the [system architecture](../README.md#system-architecture) and [experiment guide](README_experiments.md) for the research workflow.
 
 ## Detailed Architecture and Implementation Notes
 

@@ -24,18 +24,18 @@ The native NumPy 2.4.6 wheel hashes were independently certified on Windows and 
 
 The downloaded ZIP digests matched GitHub's recorded values. All 22 Ubuntu and three internal checksums per native archive independently matched. The full numeric research sections matched the preceding security-remediation evidence exactly. The archive links are time-limited by GitHub retention; selected machine-readable evidence is retained in [certification/evidence/](certification/evidence/).
 
-## Application screenshots
+## Previous application screenshots
 
 Screenshots captured in Chromium during the December 4, 2026 presentation update ([run 47456372749](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47456372749), source commit `5e70c9e748ce27dd4d859088f73b0ff5ae59b805`).
 
 | Screenshot | SHA-256 |
 | --- | --- |
-| [Market explorer](screenshots/markov-market-explorer.png) | `ab60be1ea4fdeb7d6da1455c9afb60ea3574ef24302116c1ff457b463e70e9ee` |
-| [Bayesian prediction](screenshots/markov-bayesian.png) | `99e77f34890b0639e950ef9cfdbeb221fc672abff4ba0050276b371feec6bbab` |
-| [Market regimes](screenshots/markov-regimes.png) | `debc609159d94f4003561ef68a92079dc587b22109d9a824c34a84a7beb5ad70` |
-| [Strategy replay](screenshots/markov-strategy-replay.png) | `aec47763e4afce0437c5683551f7a4a8f08b1a960fe688c681413c7d19c43aa2` |
-| [Walk-forward research](screenshots/markov-research-validation.png) | `cbee6a47083ada708071ac3cc543612c07a802239a99045e2b9d7e87fdf9b39c` |
-| [Mobile strategy replay](screenshots/markov-mobile.png) | `6ffc2d16b26437ba1557a19765cb1ba5e91fe735c1ffb70b44a46731086b8420` |
+| [Market explorer](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-market-explorer.png) | `ab60be1ea4fdeb7d6da1455c9afb60ea3574ef24302116c1ff457b463e70e9ee` |
+| [Bayesian prediction](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-bayesian.png) | `99e77f34890b0639e950ef9cfdbeb221fc672abff4ba0050276b371feec6bbab` |
+| [Market regimes](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-regimes.png) | `debc609159d94f4003561ef68a92079dc587b22109d9a824c34a84a7beb5ad70` |
+| [Strategy replay](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-strategy-replay.png) | `aec47763e4afce0437c5683551f7a4a8f08b1a960fe688c681413c7d19c43aa2` |
+| [Walk-forward research](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-research-validation.png) | `cbee6a47083ada708071ac3cc543612c07a802239a99045e2b9d7e87fdf9b39c` |
+| [Mobile strategy replay](https://github.com/ryanrowe2/StockTradingAI-Project/blob/a7cbfe334a03fccc0ef77ab6d75342d4672e0c9a/docs/screenshots/markov-mobile.png) | `6ffc2d16b26437ba1557a19765cb1ba5e91fe735c1ffb70b44a46731086b8420` |
 
 ## Presentation verification (December 4, 2026)
 
@@ -45,6 +45,27 @@ The full research engine was rerun using the existing hash-locked dependencies. 
 - [Application tests](certification/evidence/presentation-app-tests.txt)
 - [Responsive geometry](certification/evidence/presentation-responsive-geometry.jsonl)
 - Capture archive 15904718665: `68d449cbb9dda4d0feb3b64453520ce446f68070956a4c9b8d57ff5bdf848b6c`.
+
+## Comprehensive presentation revision
+
+The revised dashboard was captured in Chromium over real loopback HTTP during [run 47493380390](https://github.com/ryanrowe2/StockTradingAI-Project/actions/runs/47493380390). Candidate source: `b321e0667772d2f8e2ef7dfb3323c8c9aa9c12ea`; isolated certification commit: `8071191ef594798629228b12a2ca06f320f7cc61` (the sole difference is the temporary workflow trigger). All five jobs passed, with 555 original regression tests per environment, 25 application tests, all three notebook reproductions, six browser views, twelve responsive checks and a clean audit of 99 packages. The engine-results file is byte-identical to the original certified evidence.
+
+| Archive | Artifact ID | SHA-256 |
+| --- | --- | --- |
+| Ubuntu full engine | 15921483340 | `98138c96e898114ba717687e97e6304552685828df8abb4e310dc76e111ef574` |
+| macOS native | 15921657135 | `b8cb61d189fa9acba866f24231cd2078a04d42dfc60264ed218d93d0af5069bf` |
+| Windows native | 15921626848 | `eecf9a7b0f9b388ca69d313a82fbb5e2b26d6d61bcf7c83f485d004d2e050aa2` |
+
+| Current screenshot | SHA-256 |
+| --- | --- |
+| [Market explorer](screenshots/markov-market-explorer.png) | `6e5940297702cd9603a3a3f9a2f8909c57cfea91c6c31979a886692ce0756e25` |
+| [Bayesian prediction](screenshots/markov-bayesian.png) | `9a3799e6d566ebc6faefd583fd0640cca6c0063006ba09b5cd5bb938ddae7206` |
+| [Market regimes](screenshots/markov-regimes.png) | `9aac745d65080fa4964e4186afb3fa7d0da8c5bfe6e8daff9f1010ac4022cf6a` |
+| [Strategy replay](screenshots/markov-strategy-replay.png) | `0ea99ecf005d0cdb330a9048d24e05681d18d669a26e27e2ed72e99287e9535a` |
+| [Walk-forward research](screenshots/markov-research-validation.png) | `7d144c5766f60ab0c1e905dcc95d2d6a834480395e6ec267db09c23b7b0ecfae` |
+| [Mobile strategy replay](screenshots/markov-mobile.png) | `75fc0e1f10073de06e28dc53d5f8a708c6fed7efca875f07cda1fd53e83e4bf5` |
+
+[Numerical equivalence](certification/evidence/explainability-numeric-equivalence.txt) · [Application tests](certification/evidence/explainability-app-tests.txt) · [Browser tests](certification/evidence/explainability-browser-tests.txt) · [Responsive geometry](certification/evidence/explainability-responsive-geometry.jsonl) · [Notebook reproduction](certification/evidence/explainability-notebook-check.txt) · [Dependency audit](certification/evidence/explainability-dependency-audit.json)
 
 ## Release integrity
 
