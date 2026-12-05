@@ -24,9 +24,9 @@ The native NumPy 2.4.6 wheel hashes were independently certified on Windows and 
 
 The downloaded ZIP digests matched GitHub's recorded values. All 22 Ubuntu and three internal checksums per native archive independently matched. The full numeric research sections matched the preceding security-remediation evidence exactly. The archive links are time-limited by GitHub retention; selected machine-readable evidence is retained in [certification/evidence/](certification/evidence/).
 
-## Authentic screenshots
+## Application screenshots
 
-Each PNG is an unmodified Chromium capture from the certified application served over actual loopback HTTP. No mockups, reconstructed charts or edited screenshots were substituted.
+Screenshots captured in Chromium during application certification.
 
 | Screenshot | SHA-256 |
 | --- | --- |
