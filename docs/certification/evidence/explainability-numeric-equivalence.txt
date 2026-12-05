@@ -1,0 +1,2 @@
+All engine-results.json bytes match the committed original certification evidence. SHA-256: 950e00468524e7a72c25b1797733d20c682856d08e11b295138123b72988621f
+Both full walk-forward studies, ten prediction fingerprints, Bayesian models, HMM regimes and Q-learning results match.
