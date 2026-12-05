@@ -1,12 +1,12 @@
 name: Markov isolated certification
 on:
   push:
-    branches: [markov-certification-v2]
+    branches: [markov-explainability-certification]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: markov-certification-v2
+  group: markov-explainability-certification
   cancel-in-progress: true
 jobs:
   research:
