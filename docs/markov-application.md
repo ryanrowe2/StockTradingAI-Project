@@ -1,8 +1,8 @@
 # Markov — Quantitative Research Lab
 
-Markov exposes the original historical research engine through six interactive local research views. The project began as collaborative UC San Diego research in 2025.
+Markov turns the historical price data and three fitted research models into six interactive browser views. Prepare the experiments once, then use the dashboard to explore prices, predictions, regimes and simulated trades.
 
-## Certified local installation
+## Local installation
 
 Use Ubuntu 24.04 / Python 3.12. The research and supplementary application wheels are hash-locked. From the repository root:
 
@@ -27,9 +27,9 @@ Open `http://127.0.0.1:8000`. Preparation verifies source manifests, fits the or
 | Market regimes | `fit_hmm_on_indicators`, `infer_filtered_regimes`; AAPL notebook protocol |
 | Strategy replay | `QLearningAgent`, `SimpleTradingEnv`, `contiguous_trading_segments`; 0/10/25 bps |
 | Walk-forward | Published aggregate and fold JSON; mandatory full recomputation |
-| Research integrity | Existing source manifests, base CI evidence and preparation hashes |
+| Data & reproducibility | Dataset references, experimental records and source manifests |
 
-Bayesian and walk-forward selectors preserve the full-market chronological partition protocol. The symbol selector filters displayed predictions, not training. HMM and Q-learning deliberately retain the certified AAPL experiment. Terminal one-share P/L is marked to market, not assumed liquidation. The comparator starts at each eligible segment's next open. Statistical HMM state identifiers are not predefined bull/bear classes.
+The prediction views show models fitted across the full historical sample; selecting a symbol changes the chart rather than refitting the model. The HMM and Q-learning views explore AAPL. The agent combines the inferred HMM state, binned return, binned RSI and its position to select an action. Trades execute at the next open. Both strategies value open positions at the last close. The HMM’s state numbers identify learned indicator patterns.
 
 ## Validation and security
 
